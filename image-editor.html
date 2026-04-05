@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Editor</title>
+</head>
+<body>
+    <button id="loadBtn">Load</button>
+    <button id="saveBtn">Save</button>
+    <hr>
+    <input id="fileNameInput" placeholder="File name">
+    <br>
+    <canvas id="fileContentInput" width="500" height="500">
+    <script>
+        const canvas = document.getElementById('fileContentInput');
+        const ctx = canvas.getContext('2d');
+        var draw = false;
+        function drawCircle(e){
+            if(draw){
+                ctx.beginPath();
+                ctx.arc(e.offsetX, e.offsetY, draw, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+        }
+        canvas.addEventListener('mousedown', ()=>{
+            ctx.fillStyle = `rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},0.2)`;
+            draw=10+Math.random()*20;
+        });
+        canvas.addEventListener('mouseup', ()=>draw=false);
+        canvas.addEventListener('mouseleave', ()=>draw=false);
+        canvas.addEventListener('mousemove', drawCircle);
+
+        document.getElementById('saveBtn').onclick = async()=>{
+            const fileName = document.getElementById('fileNameInput').value;
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            const handle = await window.showSaveFilePicker({
+                suggestedName: fileName,
+                types: [{
+                    description: 'PNG Image',
+                    accept: { 'image/png': ['.png'] },
+                }],
+            });
+        const stream = await handle.createWritable();
+        await stream.write(blob); 
+        await stream.close();
+
+        };
+
+
+        document.getElementById('loadBtn').onclick = ()=> {
+            const loadFile = document.createElement('input');
+            loadFile.type = 'file';
+            loadFile.accept = 'image/*';
+            loadFile.addEventListener('change',e=>{
+                if(loadFile.value){
+                    const fileName = loadFile.value.split('\\').at(-1).split('/').at(-1);
+                    document.getElementById('fileNameInput').value = fileName;
+
+                    var fr = new FileReader();
+                    fr.onload = function(){
+                        const img = new Image();
+                        img.onload = function() {
+                        const ratio = img.width / img.height;
+                        canvas.width = 500;
+                        canvas.height = 500 / ratio;
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    }
+                    img.src = fr.result;
+                }
+                fr.readAsDataURL(loadFile.files[0]);
+            }
+        });
+        loadFile.click();
+        };
+        
+
+    </script>
+</body>
+</html>

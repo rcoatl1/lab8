@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Editor</title>
+</head>
+<body>
+    <button id="loadBtn">Load</button>
+    <button id="saveBtn">Save</button>
+    <hr>
+    <input id="fileNameInput" placeholder="File name">
+    <br>
+    <textarea id="fileContentInput" cols="60" rows="30" placeholder="File content"></textarea>
+    <script>
+        const fileNameInput = document.getElementById('fileNameInput');
+        const fileContentInput = document.getElementById('fileContentInput');
+
+        document.getElementById('saveBtn').onclick = async()=> {
+            const fileName = fileNameInput.value;
+            const handle = await window.showSaveFilePicker({
+                suggestedName: fileName
+            });
+            const writable = await handle.createWritable();
+            await writable.write(fileContentInput.value);
+            await writable.close();
+        };
+
+        document.getElementById('loadBtn').onclick = ()=> {
+            const loadFile = document.createElement('input');
+            loadFile.type = 'file';
+            loadFile.accept = '.txt, .md, .text';
+            
+            loadFile.addEventListener('change',e=>{
+                if (loadFile.value) {
+                    const fileName = loadFile.value.split('\\').at(-1).split('/').at(-1);
+                    var fr = new FileReader();
+                    fr.onload=function(){
+                        fileNameInput.value = fileName;
+                        fileContentInput.value = fr.result;
+                    }
+                    fr.readAsText(loadFile.files[0]);
+                }
+        });
+        loadFile.click();
+        };      
+
+    </script>
+</body>
